@@ -33,29 +33,29 @@ export const LAYERS = [
     id: "lakehouse-foundation",
     tone: "foundation",
     name: "The lakehouse foundation",
-    hero: "Open formats, catalogs, engines, ACID transactions, indexes and table services.",
-    card: "Open file and table formats, catalogs, ingestion, query engines, and database behavior on top.",
+    hero: "Upserts, deletes, ACID commits, indexes, and incremental reads on Parquet in object storage.",
+    card: "Transactions, indexes, and table services on open files, readable by every major engine.",
   },
   {
     id: "ai-native-storage",
     tone: "storage",
     name: "AI-native storage",
-    hero: "Vectors, blobs, variants, and text indexes in the same tables as your rows.",
-    card: "Native VECTOR, BLOB, and VARIANT columns, and the path from unstructured ingestion to search.",
+    hero: "VECTOR, BLOB, and VARIANT columns, with nearest-neighbor search in SQL.",
+    card: "Embeddings, files, and JSON as column types, from ingestion to search.",
   },
   {
     id: "agentic-features",
     tone: "agentic",
     name: "Agentic features",
-    hero: "An agent gateway that serves governed context, and an AI CLI that operates the lakehouse.",
-    card: "Agents query the lakehouse through a gateway, and help run it from the command line.",
+    hero: "An MCP server over guarded, read-only SQL, and skills that help design tables.",
+    card: "Agents query your tables over MCP. Skills help engineers design them.",
   },
   {
     id: "full-stack",
     tone: "stack",
     name: "The full stack",
-    hero: "One Helm install: storage, catalog, query engine, gateway, and tooling.",
-    card: "Helm charts that bring up the whole lakehouse on any Kubernetes cluster.",
+    hero: "Helm charts for Trino, the agent gateway, and open-weight models.",
+    card: "Helm charts and a one-command quickstart for any Kubernetes cluster.",
   },
 ];
 
@@ -142,37 +142,37 @@ export const DATABASE_FEATURES = [
   {
     icon: "trend",
     title: "Incremental processing",
-    body: "Read only the records that changed since your last run. Incremental and CDC queries turn hourly batch rewrites into minutes of work.",
+    body: "Read only the records that changed since a given commit, then feed them to the next job as a stream or a batch.",
     to: "/docs/use_cases",
   },
   {
     icon: "edit",
     title: "Updates and deletes",
-    body: "Upserts, deletes, late and out-of-order records, deduplication and schema evolution, backed by pluggable indexes.",
+    body: "Upserts and deletes by record key. Late, duplicate, and out-of-order records merge correctly. Schemas evolve in place.",
     to: "/docs/write_operations",
   },
   {
     icon: "lock",
     title: "ACID and concurrency",
-    body: "Atomic commits, snapshot isolation, and non-blocking concurrency control built for long-running lake transactions.",
+    body: "Atomic commits and snapshot isolation. Non-blocking concurrency control lets multiple writers commit to one table.",
     to: "/docs/concurrency_control",
   },
   {
     icon: "layers",
-    title: "Multi-modal indexes",
-    body: "Record-level, secondary, bloom, and expression indexes keep writes fast on huge tables and make point lookups cheap.",
+    title: "Indexes",
+    body: "Record-level, secondary, bloom, and expression indexes live in the metadata table, so writes and point lookups skip full scans.",
     to: "/docs/indexes",
   },
   {
     icon: "gear",
     title: "Table services",
-    body: "Compaction, clustering, cleaning, and file sizing are scheduled and run for you, inline or asynchronously.",
+    body: "Compaction, clustering, cleaning, and file sizing run inline or as separate jobs, so small files don't pile up.",
     to: "/docs/compaction",
   },
   {
     icon: "history",
     title: "Time travel",
-    body: "Query any earlier version of a table, roll back a bad write, and audit every change through the commit timeline.",
+    body: "Query a table as of any commit, roll back a bad write, and audit every change on the timeline.",
     to: "/docs/timeline",
   },
 ];
@@ -180,64 +180,64 @@ export const DATABASE_FEATURES = [
 export const AI_PIPELINE = [
   {
     icon: "database",
-    title: "Store anything",
-    body: "Native VECTOR, BLOB, and VARIANT columns keep documents, images, audio, and embeddings next to structured data.",
+    title: "Declare the columns",
+    body: "VECTOR(768) for embeddings, BLOB for images and PDFs, VARIANT for JSON. They're ordinary columns in CREATE TABLE.",
   },
   {
     icon: "fileUp",
-    title: "Ingest unstructured files",
-    body: "Hudi Streamer lands PDFs, images, and audio as rows, incrementally, as they arrive in object storage.",
+    title: "Ingest files as rows",
+    body: "Hudi Streamer picks up new PDFs, images, and audio from object storage and writes each file as a row.",
   },
   {
     icon: "network",
-    title: "Keep embeddings fresh",
-    body: "Embeddings are generated on ingest and recomputed only for the records that changed.",
+    title: "Embed on write",
+    body: "An embedding transformer calls any OpenAI-compatible endpoint during ingestion, including a model in your own cluster.",
   },
   {
     icon: "search",
-    title: "Search in place",
-    body: "Vector and text indexes live in the metadata table and inherit the table's permissions. No separate search cluster.",
+    title: "Search with SQL",
+    body: "hudi_vector_search() returns the k nearest rows. read_blob() fetches bytes only for the rows you keep. No second copy of the data.",
   },
 ];
 
 export const STACK_FEATURES = [
   {
     icon: "server",
-    title: "Query engine included",
-    body: "Spark SQL ships with the stack, so there's no separate engine to stand up.",
+    title: "Trino with the Hudi connector",
+    body: "Built from the Hudi repo. Points at your Hive Metastore or AWS Glue, and your S3 or GCS buckets.",
   },
   {
     icon: "bolt",
-    title: "Native acceleration",
-    body: "DataFusion-based native execution for faster queries, still fully open source.",
+    title: "Spark on Kubernetes",
+    body: "Writers and table services run as Spark jobs through the Apache Spark Kubernetes Operator.",
   },
   {
     icon: "box",
-    title: "Native Spark bundle",
-    body: "A Spark bundle tuned for Hudi, so jobs run fast without a proprietary runtime.",
+    title: "Open-weight models",
+    body: "The gateway defaults to Ollama. An optional vLLM chart serves Qwen3-8B behind an OpenAI-compatible API.",
   },
 ];
 
 export const WHY_HUDI = [
   {
     icon: "chart",
-    title: "Proven at scale",
+    title: "Runs at petabyte scale",
     body: "In production at Uber, Walmart, ByteDance/TikTok, Amazon, Robinhood, Zendesk, GE Aviation, Peloton, and JD.com.",
   },
   {
     icon: "flow",
-    title: "Open source, AI layer included",
-    body: "Storage, indexes, engine, and gateway are all Apache-licensed. Run them anywhere, in your own account.",
+    title: "Run it yourself",
+    body: "Storage, indexes, connectors, the agent gateway, and the charts are all Apache 2.0. No enterprise edition.",
   },
   {
     icon: "refresh",
-    title: "Built for change and freshness",
-    body: "Incremental processing, merge-on-read, and CDC ingestion keep tables fresh without rewriting them.",
+    title: "Built for data that changes",
+    body: "Merge-on-read, record-level indexes, and incremental reads keep tables fresh without rewriting them.",
   },
   {
     icon: "bot",
-    title: "Built for agents",
-    body: "A gateway that serves agents governed context, and a CLI that lets agents help operate the lakehouse.",
+    title: "Ready for agents",
+    body: "Agents query your tables over MCP through guarded SQL, with models running in your own cluster or a hosted API.",
   },
 ];
 

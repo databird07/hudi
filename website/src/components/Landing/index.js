@@ -79,9 +79,9 @@ function Hero() {
           data lakehouse
         </h1>
         <p className={styles.heroLead}>
-          The open lakehouse platform, extended for AI. Database behavior on open storage, plus unstructured data,
-          vector and text search, an agent gateway, and an AI CLI. Apache-licensed, end to end, and it runs in your own
-          account.
+          Apache Hudi™ turns files in object storage into tables you can update, index, and read incrementally. The same
+          tables store embeddings, images, and JSON, and agents query them over MCP. Apache-licensed, and it runs in
+          your account.
         </p>
         <div className={styles.buttonRow}>
           <Button to="/docs/quick-start-guide">Quick Start</Button>
@@ -150,38 +150,38 @@ function WhatIsHudi() {
     {
       icon: "calendar",
       title: "Since 2016",
-      body: "In production at some of the largest data lakes in the world.",
+      body: "Started at Uber. Runs some of the largest data lakes in production.",
     },
     {
       icon: "shield",
       title: "Apache-licensed, end to end",
-      body: "Storage, indexes, engine, and gateway are all open source. No proprietary tier.",
+      body: "Storage, indexes, connectors, and the agent gateway. No proprietary tier.",
     },
     {
       icon: "cloud",
-      title: "Runs where your data runs",
-      body: "Any cloud object store, your own account, your own Kubernetes cluster.",
+      title: "Your buckets, your account",
+      body: "S3, GCS, Azure, HDFS, or MinIO. Data stays where you put it.",
     },
   ];
   return (
     <section className={styles.section}>
       <div className="container">
         <Eyebrow>What is Hudi</Eyebrow>
-        <h2 className={clsx(styles.h2, styles.narrow)}>Database behavior for data that lives in open storage</h2>
+        <h2 className={clsx(styles.h2, styles.narrow)}>A database for the files in your data lake</h2>
         <div className={styles.whatGrid}>
           <div className={styles.whatCopy}>
             <p>
               <strong>
-                A data lake is just open files, usually Parquet, in cloud object storage. On its own it has no
-                transactions, no updates, and no indexes.
+                Parquet files in object storage are cheap and open, but they can't take an UPDATE. There are no
+                transactions and no indexes.
               </strong>{" "}
-              Hudi adds them: ACID commits, upserts and deletes, record-level indexes, schema evolution, time travel,
-              and table services that keep everything tuned.
+              Hudi adds them: a commit timeline, upserts and deletes, record-level indexes, time travel, and table
+              services that compact and cluster files in the background.
             </p>
             <p>
-              Its core idea is incremental processing: work only on what changed instead of rewriting whole tables. The
-              same storage, ingestion, and indexing layers now serve AI workloads too, including embeddings, document
-              search, agent context, and fine-tuning data, without copying data out of the lake.
+              The core idea is incremental processing: each job reads only the records that changed since the last
+              commit, instead of rescanning the table. Embeddings and files are just more columns in the same tables, so
+              they're versioned and read incrementally like the rest.
             </p>
             <TextLink to="/docs/overview">Read the docs</TextLink>
           </div>
@@ -209,9 +209,7 @@ function LayersOverview() {
         <div className={styles.centerHead}>
           <Eyebrow>How it fits together</Eyebrow>
           <h2 className={styles.h2}>One project, four layers</h2>
-          <p className={styles.lead}>
-            Each layer builds on the one below it, and nothing below is given up. Jump to any layer.
-          </p>
+          <p className={styles.lead}>Each layer builds on the one below it. Start with any of them.</p>
         </div>
         <div className={styles.layerCards}>
           {LAYERS.map((layer, i) => (
@@ -309,8 +307,8 @@ function FoundationLayer() {
           dark
           layer={LAYERS[0]}
           index={0}
-          title="The open lakehouse platform"
-          lead="More than a table format. Hudi works with the file formats, table formats, and catalogs you already use, ingests from streams, databases, and CDC, and is queryable from the engines your teams already run. Pick per table."
+          title="Tables that behave like a database"
+          lead="Bring the file formats, catalogs, and engines you already run. Hudi ingests from Kafka, Pulsar, and database CDC, syncs to Hive Metastore, AWS Glue, and other catalogs, and is read by Spark, Flink, Trino, Presto, and more."
         />
         <div className={styles.ecoGrid}>
           {ECOSYSTEM.map((group) => (
@@ -367,9 +365,9 @@ function HudiTableMock() {
           <Icon name="table" size={16} /> hudi_table
         </span>
         <span className={styles.tableMockMeta}>
-          <span>metadata table</span>
-          <span className={styles.chipStrong}>vector index</span>
-          <span className={styles.chipSoft}>text index</span>
+          <span>spark sql</span>
+          <span className={styles.chipStrong}>hudi_vector_search()</span>
+          <span className={styles.chipSoft}>read_blob()</span>
         </span>
       </div>
       <div className={styles.tableMockScroll}>
@@ -438,8 +436,8 @@ function AiStorageLayer() {
         <LayerHeader
           layer={LAYERS[1]}
           index={1}
-          title="Every shape of data, in the same tables"
-          lead="Documents, images, audio, and embeddings sit next to your rows. Vector and text indexes live in Hudi's metadata table, governed by the same permissions as the data."
+          title="Embeddings, files, and JSON are column types"
+          lead="Embeddings, images, PDFs, and JSON live in the same rows as everything else, under the same commits, the same time travel, and the same storage permissions."
         />
         <HudiTableMock />
         <div className={styles.subHeadLight}>
@@ -461,13 +459,13 @@ function AiStorageLayer() {
 }
 
 const GATEWAY_TRACE = [
-  ["agent", "→", '"Which regions had late shipments this week?"', ["agent"]],
-  ["mcp", "→", "tool call to the agent gateway", ["mcp"]],
-  ["gateway", "→", "catalog ok, cost guard ok", ["gateway"]],
-  ["gateway", "→", "rewritten as an incremental query", ["gateway", "model"]],
-  ["hudi", "→", "reads only the changed records", ["tables"]],
-  ["gateway", "→", "shaped result", ["gateway"]],
-  ["agent", "←", "context returned; only prompts and shaped results crossed the boundary", ["agent", "context"]],
+  ["agent", "→", '"How many trips per city this week?"', ["agent"]],
+  ["mcp", "→", "tools/call query_lakehouse", ["mcp"]],
+  ["gateway", "→", "parsed: 1 statement, SELECT only", ["gateway"]],
+  ["gateway", "→", "row cap injected: LIMIT 1000", ["gateway"]],
+  ["trino", "→", "scans hudi.default.trips", ["tables"]],
+  ["gateway", "→", "3 rows, call logged as JSON", ["gateway", "model"]],
+  ["agent", "←", "answer grounded in the 3 rows", ["agent", "context"]],
 ];
 
 function useGatewayStep() {
@@ -559,11 +557,11 @@ function GatewayDiagram() {
           </text>
           <rect x="246" y="122" width="58" height="18" rx="3" fill="#FFFFFF" fillOpacity="0.25" />
           <text x="275" y="135" textAnchor="middle" className={styles.svgChip}>
-            ✓ catalog
+            ✓ select-only
           </text>
           <rect x="310" y="122" width="64" height="18" rx="3" fill="#FFFFFF" fillOpacity="0.25" />
           <text x="342" y="135" textAnchor="middle" className={styles.svgChip}>
-            ✓ cost guard
+            ✓ row cap
           </text>
         </g>
         <g className={part("tables")}>
@@ -579,17 +577,17 @@ function GatewayDiagram() {
           <rect x="418" y="128" width="40" height="5" rx="2.5" fill="#9CC8F2" />
           <rect x="464" y="128" width="54" height="5" rx="2.5" fill="#9CC8F2" />
           <text x="418" y="154" className={styles.svgLabelSmall}>
-            Incremental queries
+            read through Trino
           </text>
         </g>
         <g className={part("model")}>
           <path d="M307 156V196" stroke="#9DBEE3" strokeDasharray="3 3" />
           <rect x="250" y="190" width="114" height="20" rx="10" fill="#FFFFFF" stroke="#9DBEE3" />
           <text x="307" y="204" textAnchor="middle" className={styles.svgMono}>
-            configured model
+            your model
           </text>
           <text x="307" y="226" textAnchor="middle" className={styles.svgLabelSmall}>
-            self-hosted or hosted endpoint
+            Ollama, vLLM, or a hosted API
           </text>
         </g>
       </svg>
@@ -613,11 +611,11 @@ function GatewayDiagram() {
 
 function CliMock() {
   const lines = [
-    ["›", "inspect", "orders: 3,412 file groups, 38% under 32 MB"],
-    ["›", "diagnose", "small files from 5-minute streaming commits"],
-    ["›", "tune", "enable clustering, target file size 128 MB"],
-    ["?", "apply", "schedule clustering on orders? [y/N] y"],
-    ["✓", "run", "clustering done: 3,412 → 486 file groups"],
+    ["›", "workload", "CDC from MySQL, ~2 TB/day, updates by order_id"],
+    ["›", "table", "MERGE_ON_READ, record key order_id"],
+    ["›", "index", "record-level index"],
+    ["›", "services", "async compaction every 5 delta commits"],
+    ["✓", "wrote", "ADR-orders.md, hoodie.properties"],
   ];
   return (
     <div className={styles.terminal}>
@@ -625,12 +623,12 @@ function CliMock() {
         <i />
         <i />
         <i />
-        <span>hudi ai — illustrative session</span>
+        <span>claude code — illustrative session</span>
       </div>
       <div className={styles.terminalBody}>
         <div>
-          <span className={styles.prompt}>$</span> hudi ai{" "}
-          <span className={styles.dim}>"why are queries on orders slow?"</span>
+          <span className={styles.prompt}>&gt;</span> /hudi-architect{" "}
+          <span className={styles.dim}>design a table for orders</span>
         </div>
         {lines.map(([mark, cmd, out]) => (
           <div key={cmd} className={styles.terminalLine}>
@@ -652,7 +650,7 @@ function AgenticLayer() {
           layer={LAYERS[2]}
           index={2}
           title="Agents in both directions"
-          lead="Hudi serves agents, and agents help operate Hudi."
+          lead="A gateway for agents that read your data, and skills for agents that help you build tables."
         />
         <div className={styles.agentCard}>
           <div className={styles.agentCopy}>
@@ -660,24 +658,28 @@ function AgenticLayer() {
             <div className={styles.agentKicker}>Hudi serves agents</div>
             <h3 className={styles.h3Large}>Agent gateway</h3>
             <p className={styles.cardBody}>
-              Serves context to agents over MCP: catalog-aware, cost-guarded SQL and incremental queries. Inference
-              calls go to the model you configure, self-hosted or a hosted endpoint. The gateway runs inside your VPC,
-              so only prompts and shaped results ever cross the boundary.
+              One service with three interfaces: an MCP server for Claude or any MCP client, a chat API, and a web UI.
+              Every query a model writes is parsed before it runs: one statement, SELECT only, and a row cap added as a
+              real LIMIT. Every tool call is logged as JSON. The model is whatever you configure: Ollama or vLLM in your
+              cluster, or a hosted API.
             </p>
-            <TextLink to="/docs/overview">Read the docs</TextLink>
+            <TextLink href="https://github.com/apache/hudi/tree/master/hudi-agent-gateway">Read the README</TextLink>
           </div>
           <GatewayDiagram />
         </div>
         <div className={styles.agentCard}>
           <div className={styles.agentCopy}>
             <IconBox name="terminal" />
-            <div className={styles.agentKicker}>Agents operate Hudi</div>
-            <h3 className={styles.h3Large}>AI CLI with agentic skills</h3>
+            <div className={styles.agentKicker}>Agents help you build</div>
+            <h3 className={styles.h3Large}>The hudi-architect skill</h3>
             <p className={styles.cardBody}>
-              An assistant that runs and tunes the lakehouse from the command line. It inspects tables, finds the cause
-              of slow queries, proposes layout changes, and runs maintenance after you confirm.
+              A Claude Code skill that runs a design review for a new table. It asks about your workload, not about Hudi
+              configs, then writes an architecture decision record with the table type, index, partitioning, and a
+              hoodie.* config bundle you can use directly.
             </p>
-            <TextLink to="/docs/cli">Read the docs</TextLink>
+            <TextLink href="https://github.com/apache/hudi/tree/master/hudi-agent-gateway/skills/hudi-architect">
+              Read the README
+            </TextLink>
           </div>
           <div>
             <CliMock />
@@ -693,13 +695,13 @@ function FullStackLayer() {
   return (
     <section id="full-stack" className={styles.layer}>
       <div className="container">
-        <LayerHeader layer={LAYERS[3]} index={3} title="One install on Kubernetes" lead="" />
+        <LayerHeader layer={LAYERS[3]} index={3} title="Run the whole stack on Kubernetes" lead="" />
         <div className={styles.stackGrid}>
           <div>
             <p className={styles.leadLarge}>
-              Hudi is no longer a library you assemble a platform around. The hudi-lakehouse Helm charts bring up
-              storage, a catalog, a SQL query engine, the agent gateway, and operational tooling together, on any
-              Kubernetes cluster in your own account.
+              The hudi-lakehouse Helm charts deploy Trino with the Hudi connector, the agent gateway, and optionally
+              vLLM. One script stands it all up on minikube, with MinIO, a Hive Metastore, and the Spark operator, then
+              writes a sample table and queries it back.
             </p>
             <div className={styles.buttonRowLeft}>
               <Button to="/docs/deployment">Deploy on Kubernetes</Button>
@@ -722,7 +724,7 @@ function FullStackLayer() {
                 </svg>
                 kubernetes
               </span>
-              <span className={styles.chipSoft}>helm chart</span>
+              <span className={styles.chipSoft}>helm charts</span>
             </div>
             <div className={styles.terminal}>
               <div className={styles.terminalBar}>
@@ -733,11 +735,11 @@ function FullStackLayer() {
               </div>
               <div className={styles.terminalBody}>
                 <div>
-                  <span className={styles.prompt}>$</span> helm install hudi-lakehouse{" "}
-                  <span className={styles.dim}>&lt;chart-repo&gt;/hudi-lakehouse</span>
+                  <span className={styles.prompt}>$</span> ./hudi-lakehouse/scripts/quickstart.sh{" "}
+                  <span className={styles.dim}>--run-example</span>
                 </div>
-                <div className={styles.dim}># chart repository to be published</div>
-                <div className={styles.ok}>› storage · catalog · query engine · agent gateway · tooling</div>
+                <div className={styles.dim}># minio · hive metastore · spark operator · trino · gateway</div>
+                <div className={styles.ok}>› chennai 33 · san_francisco 34 · sao_paulo 33</div>
               </div>
             </div>
           </div>
@@ -764,7 +766,7 @@ function WhyHudi() {
       <div className="container">
         <div className={styles.centerHead}>
           <Eyebrow>Why Hudi</Eyebrow>
-          <h2 className={styles.h2}>Proven at scale, open end to end</h2>
+          <h2 className={styles.h2}>Production-tested, fully open</h2>
         </div>
         <div className={styles.steps}>
           {WHY_HUDI.map((f) => (
@@ -778,8 +780,8 @@ function WhyHudi() {
         <div className={styles.firsts}>
           <div className={styles.monoLabelLight}>Firsts in the category</div>
           <p className={styles.firstsLead}>
-            Hudi pioneered the transactional data lake. Today it comes pre-installed on AWS EMR and AWS Glue, and is
-            supported on every major cloud.
+            Hudi was the first project to bring transactions to the data lake. It ships pre-installed on Amazon EMR and
+            AWS Glue, and runs on every major cloud.
           </p>
           <ol className={styles.timeline}>
             {FIRSTS.map((f, i) => (
@@ -871,7 +873,7 @@ function Community() {
           <Eyebrow className={styles.eyebrowLight}>Community</Eyebrow>
           <h2 className={styles.h2}>Join the Hudi community</h2>
           <p className={styles.communityLead}>
-            Get help from the people who build Hudi, shape the roadmap, and see what's shipping next.
+            Hudi is built in the open. Ask in Slack, read the RFCs, and send a pull request.
           </p>
           <div className={styles.communityLinks}>
             {COMMUNITY_LINKS.map((l, i) => (
